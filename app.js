@@ -9,13 +9,17 @@
   const setLang = l => { lang = l; store.set('goose-lang', l); document.documentElement.lang = l; document.title = T().title; };
   const langBtn = again => { $('#lang').onclick = () => { setLang(lang === 'pl' ? 'en' : 'pl'); again(); }; };
 
+  const pastel = () => app.classList.add('landing-bg');
+
   function landing() {
+    pastel();
     const t = T();
     app.innerHTML = `<div class="landing"><div class="host">${Art.goose()}</div><div><h1>${t.title}</h1><p>${t.tagline}</p><button id="as-tv" class="main">${t.asTv}</button><button id="as-phone">${t.asPhone}</button><button id="as-solo">${t.asSolo}</button><button id="lang" class="plain">${t.other}</button></div></div>`; langBtn(landing);
     $('#as-tv').onclick = tv; $('#as-phone').onclick = () => join(''); $('#as-solo').onclick = preview;
   }
 
   function tv() {
+    app.classList.remove('landing-bg');
     app.innerHTML = '<div id="tv" class="full"></div>';
     const root = $('#tv'); root.innerHTML = `<p class="wait">${T().opening}</p>`;
     if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -33,6 +37,7 @@
   }
 
   function join(code) {
+    pastel();
     const t = T();
     app.innerHTML = `<form class="landing joinform"><h1>${t.title}</h1><label for="code">${t.codeLabel}</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><label for="nick">${t.nameLabel}</label><input id="nick" maxlength="12" autocomplete="nickname"><button class="main">${t.join}</button><p id="msg" role="status"></p><button type="button" id="lang" class="plain">${t.other}</button></form>`; langBtn(() => join($('#code').value));
     $('#code').value = code; $('#nick').value = store.get('goose-name') || ''; $(code ? '#nick' : '#code').focus();

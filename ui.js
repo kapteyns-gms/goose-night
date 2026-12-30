@@ -47,7 +47,7 @@
   class Tv extends Screen {
     constructor(root, act, opt) {
       root.innerHTML = '<div class="bg"></div><div class="fg"></div><div class="fx"></div>';
-      super(root, act, root.children[1]); this.opt = opt || {}; root.classList.add('tv');
+      super(root, act, root.children[1]); this.opt = opt || {}; root.classList.add('tv'); A.preload(true);
       const fit = () => { const w = root.clientWidth, h = root.clientHeight; root.style.setProperty('--u', Math.min(w / 100, h / 56.25) + 'px'); };
       if (G.ResizeObserver) { this.ro = new ResizeObserver(fit); this.ro.observe(root); } addEventListener('resize', fit); fit();
     }
@@ -103,13 +103,13 @@
     qEnd(v) {
       const r = v.players.slice().sort((a, b) => b.q - a.q), max = Math.max(1, r[0] ? r[0].q : 1);
       const top = r.filter(p => p.q === max);
-      return `<h2 class="big ${top.length > 1 ? 'tie' : ''}">${!top.length ? this.t.nobody : top.length > 1 ? this.t.tie : this.t.wins(esc(top[0].name))}</h2>${this.says()}<div class="podium">${r.slice(0, 8).map((p, i) => `<div style="--h:${Math.round(p.q / max * 100)};--c:${A.COLORS[p.av]}">${A.avatar(p.av, '', i && p.q < max ? '' : 'happy')}<b>${esc(p.name)}</b><i>${p.q}</i></div>`).join('')}</div><div class="again">${btn({ a: 'start', game: 'quiz' }, this.t.again)}${btn({ a: 'home' }, this.t.otherGame)}</div>`;
+      return `<h2 class="big ${top.length > 1 ? 'tie' : ''}">${!top.length ? this.t.nobody : top.length > 1 ? this.t.tie : this.t.wins(esc(top[0].name))}</h2>${this.says('win')}<div class="podium">${r.slice(0, 8).map((p, i) => `<div style="--h:${Math.round(p.q / max * 100)};--c:${A.COLORS[p.av]}">${A.avatar(p.av, '', i && p.q < max ? '' : 'happy')}<b>${esc(p.name)}</b><i>${p.q}</i></div>`).join('')}</div><div class="again">${btn({ a: 'start', game: 'quiz' }, this.t.again)}${btn({ a: 'home' }, this.t.otherGame)}</div>`;
     }
     // Spy
     wall(mark) { return `<ul class="wall">${G.DATA[this.v.lang].places.map(p => `<li class="${mark ? (mark === p.id ? 'mark' : 'dim') : ''}">${A.place(p.id)}<span>${p.name}</span></li>`).join('')}</ul>`; }
     spyStrip(v, fn) { return this.strip(p => !has(v.ids, p.id) ? { cls: 'off', note: this.t.nextRound } : fn ? fn(p) : { note: has(v.used, p.id) ? this.t.noGuess : undefined, cls: v.asked === p.id ? 'ok' : '' }); }
     spyBrief(v) { const t = this.t; return `<div class="talk"><h2>${t.briefH}</h2><ul class="rules">${t.rules.map(x => `<li>${x}</li>`).join('')}</ul></div>${this.wall()}${this.says('spy')}${this.spyStrip(v, p => ({ cls: has(v.ready, p.id) ? 'ok' : '', note: has(v.ready, p.id) ? t.ready : t.peeking }))}`; }
-    spyTalk(v) { const p = this.p(v.asked); return `<div class="lamp"><i></i></div><div class="talk"><div class="hot">${A.avatar(p.av)}</div><p class="name">${this.t.aloud(esc(p.name))}</p><h2>${esc(v.q)}</h2>${v.said ? `<p class="said">${v.lang === 'pl' ? '„' : '“'}${esc(v.said)}”</p>` : ''}</div>${this.wall()}<span class="clock" data-clock></span>${this.spyStrip(v)}`; }
+    spyTalk(v) { const p = this.p(v.asked); return `<div class="talk"><div class="hot">${A.avatar(p.av)}</div><p class="name">${this.t.aloud(esc(p.name))}</p><h2>${esc(v.q)}</h2>${v.said ? `<p class="said">${v.lang === 'pl' ? '„' : '“'}${esc(v.said)}”</p>` : ''}</div>${this.wall()}<span class="clock" data-clock></span>${this.spyStrip(v)}`; }
     spyStop(v) { const p = this.p(v.by); return `<div class="talk alarm"><h2 class="stop">${this.t.stop}</h2><div class="hot">${A.avatar(p.av)}</div><p class="name">${this.t.about(esc(p.name))}</p></div>${this.wall()}<span class="clock" data-clock></span>${this.spyStrip(v)}`; }
     spyDrum(v) { const t = this.t, p = esc(this.p(v.by).name); return `<div class="talk drum">${v.who ? `<p class="name">${t.says(p)}</p><div class="hot">${A.avatar(this.p(v.who).av, '', 'sad')}</div><h2>${t.isSpy(esc(this.p(v.who).name))}</h2>` : `<p class="name">${t.iAmSpy(p)}</p><div class="card">${A.place(v.place)}</div><h2>${t.thisIs(placeName(v, v.place))}</h2>`}</div>${this.wall()}${this.spyStrip(v)}`; }
     spyMiss(v) { return `<div class="talk"><div class="hot">${A.avatar(this.p(v.who).av, '', 'happy')}</div><h2>${this.t.innocent(esc(this.p(v.who).name))}</h2><p class="name">${this.t.missed(esc(this.p(v.by).name))}</p></div>${this.wall()}${this.spyStrip(v)}`; }
@@ -121,7 +121,7 @@
 
   class Phone extends Screen {
     constructor(root, act) {
-      super(root, act); root.classList.add('phone');
+      super(root, act); root.classList.add('phone'); A.preload();
       const peek = on => { this.peek = on; const c = root.querySelector('.secret'); if (c) c.classList.toggle('open', on); };
       root.addEventListener('pointerdown', e => { if (e.target.closest('.secret')) peek(true); });
       ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => this.peek && peek(false)));
