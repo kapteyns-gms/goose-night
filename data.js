@@ -1,6 +1,58 @@
 /* All the content lives here: add questions and places freely. */
 (function (G) {
   G.DATA = {
+  pl: {
+    // Quiz: pierwsza odpowiedź jest zawsze poprawna, gra sama je miesza.
+    questions: [
+      { q: 'Ile serc ma ośmiornica?', a: ['Trzy', 'Jedno', 'Pięć', 'Osiem'], fact: 'Trzy serca, a i tak nie dzwoni do mamy.' },
+      { q: 'Na której planecie doba trwa dłużej niż rok?', a: ['Wenus', 'Mars', 'Jowisz', 'Neptun'], fact: 'Wenus! Wyobraźcie sobie poniedziałek dłuższy niż rok.' },
+      { q: 'Dlaczego flamingi są różowe?', a: ['Od jedzenia', 'Od słońca', 'Ze wstydu', 'Od zimnej wody'], fact: 'Od jedzenia! Ja jem trawę i proszę, śnieżna biel.' },
+      { q: 'Co może się nie zepsuć nawet przez tysiące lat?', a: ['Miód', 'Ser', 'Chleb', 'Banany'], fact: 'Miód! W przeciwieństwie do tego czegoś w głębi waszej lodówki.' },
+      { q: 'Jaki kolor ma skóra niedźwiedzia polarnego pod futrem?', a: ['Czarny', 'Biały', 'Różowy', 'Niebieski'], fact: 'Czarny. Bardzo proszę tego nie sprawdzać.' },
+      { q: 'Jaki kształt ma kupa wombata?', a: ['Kostki', 'Kulki', 'Gwiazdki', 'Sprężynki'], fact: 'Kostki! A mówili, że to program na poziomie.' },
+      { q: 'Który ptak potrafi latać do tyłu?', a: ['Koliber', 'Pingwin', 'Orzeł', 'Gęś'], fact: 'Koliber. Straszny z niego pozer.' },
+      { q: 'Jak nazywa się stolica Australii?', a: ['Canberra', 'Sydney', 'Melbourne', 'Perth'], fact: 'Canberra. Sydney do dziś się obraża.' },
+      { q: 'Który owoc nosi pestki na zewnątrz?', a: ['Truskawka', 'Jabłko', 'Pomarańcza', 'Melon'], fact: 'Truskawka. Zero wstydu.' },
+      { q: 'Które zwierzę jest najwyższe na świecie?', a: ['Żyrafa', 'Słoń', 'Struś', 'Wielbłąd'], fact: 'Żyrafa. Beznadziejna w chowanego.' },
+      { q: 'Jaki kolor powstanie z niebieskiej i żółtej farby?', a: ['Zielony', 'Fioletowy', 'Pomarańczowy', 'Brązowy'], fact: 'Zielony! Albo zniszczony dywan.' },
+      { q: 'Ile nóg ma pająk?', a: ['Osiem', 'Sześć', 'Dziesięć', 'Dwanaście'], fact: 'Osiem. Pomyślcie, ile wydaje na skarpetki.' }
+    ],
+    // Teksty prowadzącego. {n} to imię gracza, zawsze w mianowniku.
+    host: {
+      intro: ['Dobry wieczór! Jestem Gąsław Gęgała. Mam mikrofon, muchę i zero kwalifikacji.', 'Witam! Gąsław Gęgała, jedyny prowadzący, który szczypie.'],
+      ask: ['Palce w gotowości. Mózg opcjonalnie.', 'To łatwe. Sam musiałem sprawdzić.', 'Spokojnie, bez pośpiechu. Żartuję, szybciej!', 'Mój kuzyn kaczor na tym poległ.', 'Nie podpowiadamy! Tak, {n}, widzę cię.', '{n}, myśl ciszej. Słyszę cię aż tutaj.'],
+      power: ['Czas na podłość! Zrób przykrość komuś, kogo kochasz.', 'Pora zepsuć wieczór komuś z rodziny. Wybieraj mądrze.'],
+      all: ['Wszyscy dobrze? Czuję się oszukany.', 'Komplet poprawnych! Kto wam podpowiada?'],
+      none: ['Nikt. Ani jedna osoba. Jestem taki dumny.', 'Zero poprawnych. Kanapa poradziłaby sobie lepiej.'],
+      some: ['Brawo, {n}! Z resztą porozmawiam później.', 'Najszybciej: {n}. Proszę sprawdzić rękawy.', '{n} to wie! Albo zgaduje. Ja nie oceniam. No dobra, oceniam.'],
+      tie: ['Remis! Żądam pojedynku. Na poduszki.'],
+      end: ['Wygrywa {n}! Proszę o brawa. Mam to w umowie.', 'Mistrzostwo zdobywa {n}! W nagrodę zero zmywania.'],
+      brief: ['Jedno z was jest szpiegiem. Zerknij na telefon i zachowaj kamienną twarz.'],
+      stop: ['Stop! {n} ma coś do powiedzenia.'],
+      drum: ['Uuu. Odważnie. Poproszę werble.'],
+      miss: ['Pudło! {n} nie jest szpiegiem. I trochę się obraża.'],
+      caught: ['Mamy cię, {n}! Najgorszy szpieg od czasów mojego wujka.'],
+      escaped: ['Szpieg to {n}, a wy nic! Kompletnie nic!'],
+      placeRight: ['{n} zna to miejsce! Co za przebiegły szpieg.'],
+      placeWrong: ['Oj, {n}. Było blisko. A nie, wcale nie było.']
+    },
+    // Szpieg: podpowiedzi mówią tylko roboty.
+    places: [
+      { id: 'beach', name: 'Plaża', hints: ['Zawsze biorę coś do leżenia.', 'Jeszcze tydzień później sypało mi się z butów.', 'Najlepiej latem.'] },
+      { id: 'zoo', name: 'Zoo', hints: ['Niektórzy dziwnie się na mnie gapili.', 'Nie wolno nikogo karmić.', 'Zapach zależy od tego, gdzie staniesz.'] },
+      { id: 'space', name: 'Stacja kosmiczna', hints: ['Trudno tam odstawić kubek.', 'Widok jest niesamowity.', 'Nie da się wyskoczyć na chwilę na dwór.'] },
+      { id: 'pirate', name: 'Statek piracki', hints: ['Stroje są tam trochę staromodne.', 'Trochę mnie mdliło.', 'Nie każdemu można tam ufać.'] },
+      { id: 'market', name: 'Supermarket', hints: ['Miała być jedna rzecz, a wyszło jak zawsze.', 'Kolejka jest najgorsza.', 'Czyjeś dziecko płakało.'] },
+      { id: 'castle', name: 'Zamek', hints: ['Zimą musi tam być chłodno.', 'Strasznie dużo schodów.', 'Bez zaproszenia trudno wejść.'] },
+      { id: 'dentist', name: 'Dentysta', hints: ['Trochę się tam stresuję.', 'Głównie się leży.', 'Trudno tam rozmawiać.'] },
+      { id: 'cinema', name: 'Kino', hints: ['Trzeba tam być cicho.', 'Przekąski kosztują majątek.', 'Nie widać, kto siedzi obok.'] }
+    ],
+    vague: ['No wiecie. Jak zwykle.', 'To zależy od dnia.', 'Raczej tak. Chyba.', 'Moja ciocia wie lepiej.', 'Bardzo dobre pytanie. Następne!'],
+    spyQuestions: ['Czym tam pachnie?', 'W co się tam ubrać?', 'Czy warto zabrać tam babcię?', 'Co jest tam najgłośniejsze?', 'Jak długo chcesz tam zostać?', 'Czego lepiej tam nie zabierać?', 'Jak się czujesz, kiedy trzeba już iść?', 'Co widać tam najpierw?', 'Kto tam pracuje?', 'Czy to dobre miejsce na pierwszą randkę?', 'Co może tam pójść bardzo źle?', 'Co ludzie robią tam rękami?', 'Lepiej iść tam w dzień czy w nocy?', 'Co można tam zjeść?', 'Czy psu by się tam podobało?', 'Po co się tam chodzi?'],
+    family: ['Szef', 'Babcia', 'Tata', 'Zosia'],
+    robots: ['Bip', 'Trybik', 'Toster', 'Śrubka', 'Blaszak', 'Kabelek', 'Dynamo']
+  },
+  en: {
     // Quiz: the first answer is always the right one, the game shuffles them.
     questions: [
       { q: 'How many hearts does an octopus have?', a: ['Three', 'One', 'Five', 'Eight'], fact: 'Three hearts, and still it never calls its mother.' },
@@ -48,6 +100,8 @@
     ],
     vague: ['Oh, you know. The usual.', 'It depends on the day, really.', 'I would say yes. Mostly.', 'My aunt would know better.', 'That is a very good question. Next!'],
     spyQuestions: ['What can you smell there?', 'What would you wear there?', 'Would you take your grandma there?', 'What is the loudest thing there?', 'How long would you like to stay?', 'What would be strange to bring along?', 'How do you feel when it is time to leave?', 'What is the first thing you see?', 'Who works there?', 'Would you go there on a first date?', 'What could go badly wrong there?', 'What do people do there with their hands?', 'Is it better by day or by night?', 'What would you eat there?', 'Would a dog enjoy it?', 'Why were you there last time?'],
+    family: ['Boss', 'Grandma', 'Dad', 'Mia'],
     robots: ['Beep', 'Gizmo', 'Toaster', 'Bolt', 'Widget', 'Sprocket', 'Dynamo']
+  }
   };
 })(typeof window === 'undefined' ? globalThis : window);

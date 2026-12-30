@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert');
-for(const f of ['data','engine'])vm.runInThisContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'));
+for(const f of ['data','i18n','engine'])vm.runInThisContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'));
 const mk=n=>{const h=new Host();for(let i=0;i<n;i++)h.join('k'+i,'P'+i);return h};
 // secrets
 let h=mk(4);h.act('p1',{a:'start',game:'spy'});let r=h.r;
@@ -24,4 +24,10 @@ for(let i=0;i<6;i++){h2.nextQ();if(i==2||i==4){assert.equal(h2.s.phase,'q-power'
  assert.equal(h2.s.phase,'q-ask');assert(!('right'in h2.view('p2')));h2.act('p1',{a:'answer',i:h2.s.right});h2.act('p1',{a:'answer',i:0});h2.act('p2',{a:'answer',i:(h2.s.right+1)%4});h2.show()}
 h2.nextQ();assert.equal(h2.s.phase,'q-end');assert.equal(h2.get('p1').q,6000);assert.equal(h2.get('p2').q,0);
 h2.act('p1',null);h2.act('p1',{a:'answer',i:'x'});
+// language: same shape in both, room can switch in the lobby
+const {pl,en}=DATA;for(const k of ['questions','places','spyQuestions','robots','family','vague'])assert.equal(pl[k].length,en[k].length,k);
+assert.deepEqual(Object.keys(pl.host).sort(),Object.keys(en.host).sort());assert.deepEqual(pl.places.map(p=>p.id),en.places.map(p=>p.id));
+for(const d of [pl,en])d.questions.forEach(q=>assert.equal(new Set(q.a).size,4));
+assert.deepEqual(Object.keys(TEXT.pl).sort(),Object.keys(TEXT.en).sort());for(const k in TEXT.en)assert.equal(typeof TEXT.pl[k],typeof TEXT.en[k],k);
+const h3=mk(2);h3.act('p1',{a:'robot'});assert.equal(h3.players[2].name,'Bip');h3.act('p1',{a:'lang',lang:'en'});assert.equal(h3.players[2].name,'Beep');assert.equal(h3.players[0].name,'P0');h3.act('p2',{a:'lang',lang:'pl'});assert.equal(h3.lang,'en');
 console.log('rules ok');process.exit(0);

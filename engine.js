@@ -6,16 +6,25 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
   class Host {
-    constructor(onChange) { this.onChange = onChange || (() => {}); this.players = []; this.n = 0; this.code = ''; this.deck = []; this.set('lobby', {}); }
+    constructor(onChange, lang) { this.lang = lang === 'en' ? 'en' : 'pl'; this.onChange = onChange || (() => {}); this.players = []; this.n = 0; this.code = ''; this.deck = []; this.set('lobby', {}); }
+
+    get data() { return G.DATA[this.lang]; }
+    // Names the game itself gave follow the language.
+    setLang(lang) {
+      if (!G.DATA[lang] || lang === this.lang) return;
+      const from = this.data; this.lang = lang; this.deck = [];
+      ['family', 'robots'].forEach(k => this.players.forEach(p => { const i = p.made ? from[k].indexOf(p.name) : -1; if (i >= 0) p.name = this.data[k][i]; }));
+      this.onChange();
+    }
 
     // --- players
     join(key, name, bot) {
       let p = this.players.find(x => x.key === key);
-      name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12) || 'Player';
+      name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12) || (this.lang === 'pl' ? 'Gracz' : 'Player');
       if (!p) {
         if (this.players.length >= MAX) return null;
         const used = this.players.map(x => x.av);
-        p = { key, id: 'p' + (++this.n), av: [0, 1, 2, 3, 4, 5, 6, 7].find(i => used.indexOf(i) < 0), bot: !!bot, q: 0, spy: 0 };
+        p = { key, id: 'p' + (++this.n), av: [0, 1, 2, 3, 4, 5, 6, 7].find(i => used.indexOf(i) < 0), bot: !!bot, made: !!bot, q: 0, spy: 0 };
         this.players.push(p);
       }
       let nm = name, k = 2;
@@ -31,7 +40,7 @@
     get(id) { return this.players.find(p => p.id === id); }
     live() { return this.players.filter(p => p.on); }
     captain() { const h = this.live(); return h.find(p => !p.bot) || h[0]; }
-    name(id) { const p = this.get(id); return p ? p.name : 'Somebody'; }
+    name(id) { const p = this.get(id); return p ? p.name : this.lang === 'pl' ? 'Ktoś' : 'Somebody'; }
 
     // --- phases
     set(phase, data, ms, next) {
@@ -41,7 +50,7 @@
       this.onChange();
     }
     left() { return this.s.ends ? Math.max(0, this.s.ends - Date.now()) : 0; }
-    say(kind, id) { return pick(G.DATA.host[kind]).replace('{n}', id ? this.name(id) : this.name((pick(this.live()) || {}).id)); }
+    say(kind, id) { return pick(this.data.host[kind]).replace('{n}', id ? this.name(id) : this.name((pick(this.live()) || {}).id)); }
     // Somebody left or answered: move on if nobody is left to wait for.
     settle() {
       const s = this.s, on = this.live(); if (!on.length) return;
@@ -61,7 +70,8 @@
       switch (m.a) {
         case 'start': if (boss && /^(lobby|spy-end|q-end)$/.test(s.phase)) m.game === 'spy' ? this.startSpy() : this.startQuiz(); return;
         case 'home': if (boss) { this.set('lobby', {}); } return;
-        case 'robot': if (boss && s.phase === 'lobby') { const u = this.players.map(p => p.name); this.join('bot' + Math.random(), G.DATA.robots.find(n => u.indexOf(n) < 0), true); } return;
+        case 'lang': if (boss && s.phase === 'lobby') this.setLang(m.lang); return;
+        case 'robot': if (boss && s.phase === 'lobby') { const u = this.players.map(p => p.name); this.join('bot' + Math.random(), this.data.robots.find(n => u.indexOf(n) < 0), true); } return;
         case 'unrobot': if (boss && s.phase === 'lobby') { const b = this.players.filter(p => p.bot).pop(); if (b) this.remove(b.id); } return;
         case 'skip': if (boss && s.phase === 'q-intro') this.nextQ(); else if (boss && s.phase === 'q-show') this.nextQ(); return;
         case 'ready': if (s.phase === 'spy-brief' && inRound && s.ready.indexOf(who) < 0) { s.ready.push(who); this.settle(); this.onChange(); } return;
@@ -75,7 +85,7 @@
             this.set('spy-drum', { by: who, who: m.who, line: this.say('drum') }, 3200, () => this.verdict(who, m.who));
           } return;
         case 'place':
-          if (s.phase === 'spy-stop' && who === s.by && who === this.r.spy && G.DATA.places.some(p => p.id === m.place))
+          if (s.phase === 'spy-stop' && who === s.by && who === this.r.spy && this.data.places.some(p => p.id === m.place))
             this.set('spy-drum', { by: who, place: m.place, line: this.say('drum') }, 3200, () => this.endSpy(m.place === this.r.place ? 'placeRight' : 'placeWrong', who));
           return;
         case 'power':
@@ -92,7 +102,7 @@
       this.players = this.players.filter(p => p.on);
       const ids = shuffle(this.players.map(p => p.id)); if (ids.length < 3) return;
       const last = this.r && this.r.place;
-      this.r = { ids, spy: pick(ids), place: pick(G.DATA.places.filter(p => p.id !== last)).id, qs: shuffle(G.DATA.spyQuestions), i: 0, used: [], left: SPY_TIME };
+      this.r = { ids, spy: pick(ids), place: pick(this.data.places.filter(p => p.id !== last)).id, qs: shuffle(this.data.spyQuestions), i: 0, used: [], left: SPY_TIME };
       this.set('spy-brief', { ready: [], line: this.say('brief') }, 45000, this.turn);
     }
     turn() {
@@ -117,7 +127,7 @@
     startQuiz() {
       this.players = this.players.filter(p => p.on); if (!this.players.length) return;
       this.players.forEach(p => { p.q = 0; });
-      if (this.deck.length < ROUNDS) this.deck = shuffle(G.DATA.questions);
+      if (this.deck.length < ROUNDS) this.deck = shuffle(this.data.questions);
       this.quiz = { qs: this.deck.splice(0, ROUNDS), i: -1, hit: {} };
       this.set('q-intro', { line: this.say('intro') }, 9000, this.nextQ);
     }
@@ -149,7 +159,7 @@
     view(who) {
       const s = this.s, r = this.r, z = this.quiz, cap = this.captain();
       const v = {
-        phase: s.phase, key: s.key, left: this.left(), total: s.total, line: s.line || '', code: this.code, me: who, cap: cap ? cap.id : null,
+        phase: s.phase, lang: this.lang, key: s.key, left: this.left(), total: s.total, line: s.line || '', code: this.code, me: who, cap: cap ? cap.id : null,
         players: this.players.map(p => ({ id: p.id, name: p.name, av: p.av, on: p.on, bot: p.bot, q: p.q, spy: p.spy }))
       };
       if (/^spy/.test(s.phase)) {
@@ -187,13 +197,13 @@
         const spy = r.spy === p.id;
         if (s.phase === 'spy-talk') {
           if (s.asked === p.id) {
-            const pl = G.DATA.places.find(x => x.id === r.place);
-            go(wait(1500, 2500), () => ({ a: 'say', text: pick(spy ? G.DATA.vague : pl.hints) }));
+            const pl = host.data.places.find(x => x.id === r.place);
+            go(wait(1500, 2500), () => ({ a: 'say', text: pick(spy ? host.data.vague : pl.hints) }));
             go(wait(6500, 8000), { a: 'next' });
           } else if (s.turn > 6 && Math.random() < (spy ? .25 : .06) && host.canStop(p.id)) go(wait(3000, 6000), { a: 'stop' });
         }
         if (s.phase === 'spy-stop' && s.by === p.id) go(wait(2500, 4500), () => spy
-          ? { a: 'place', place: Math.random() < .5 ? r.place : pick(G.DATA.places).id }
+          ? { a: 'place', place: Math.random() < .5 ? r.place : pick(host.data.places).id }
           : { a: 'accuse', who: pick(others().filter(x => r.ids.indexOf(x.id) >= 0)).id });
       });
     };
