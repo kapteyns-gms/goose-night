@@ -26,6 +26,7 @@
     awake(); document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });
     let screen, room; const auto = p => p.bot;
     const host = new Host(() => { if (!room) return; if (screen) screen.render(host.view('tv')); room.push(); tick(); if (host.lang !== lang) setLang(host.lang); }, lang), tick = robots(host, auto);
+    watchMidnight(host);
     room = openRoom(host, (state, x) => {
       if (state === 'error') { root.innerHTML = `<p class="wait">${T().openFail}</p>`; return; }
       if (screen) return;
@@ -63,6 +64,9 @@
     });
   }
 
+  // On New Year's Eve the last minute before midnight belongs to the clock, whatever is being played.
+  const watchMidnight = host => setInterval(() => { const ms = toMidnight(); if (ms && ms <= 60000 && host.s.phase !== 'ny') host.midnight(Date.now() + ms); }, 500);
+
   function preview() {
     app.innerHTML = `<div class="preview"><div class="set"><div id="tv"></div></div><aside><nav id="tabs"></nav><div class="shell"><div id="phone"></div></div><p id="hint"></p></aside></div>`;
     let you, phone, screen;
@@ -76,6 +80,7 @@
       if ($('#tabs').dataset.h !== h) { $('#tabs').innerHTML = h; $('#tabs').dataset.h = h; }
     }
     host.data.family.forEach((n, i) => { const p = host.join('sim-' + i, n); p.made = true; if (!i) you = p.id; });
+    watchMidnight(host);
     // Whoever is being held is the captain here, so every button works from any phone.
     host.captain = () => host.get(you);
     phone = new Phone($('#phone'), m => host.act(you, m));
