@@ -1,17 +1,17 @@
 /* The pictures are 3D models rendered in Blender (see art/), saved in img/. This file only picks the right one. */
 (function (G) {
-  const COLORS = ['#ff8a55', '#56a5f7', '#ffbf2e', '#52c974', '#ff86b5', '#9a7bfa', '#31bfb7', '#c78a58'];
-  const KIN = ['fox', 'cat', 'lion', 'frog', 'pig', 'owl', 'dino', 'bear'], PLACES = ['beach', 'zoo', 'space', 'pirate', 'market', 'castle', 'dentist', 'cinema'];
-  const src = n => `img/${n}.webp${G.PREVIEW_ONLY ? '' : '?v=3'}`;
-  const img = (n, cls) => `<img class="${cls || ''}" src="${src(n)}" alt="" decoding="sync" draggable="false">`;
-  const avatar = (i, cls, mood) => img(`${KIN[i % 8]}_${mood || 'calm'}`, 'av ' + (cls || ''));
+  const COLORS = ['#1f7a78', '#d99a2a', '#8c1c28', '#c94f1c', '#5f7a45', '#c2a878', '#2b5a8a', '#6a4a86'];
+  const KIN = ['fox', 'cat', 'lion', 'frog', 'pig', 'owl', 'croc', 'bear'], PLACES = ['beach', 'zoo', 'space', 'pirate', 'market', 'castle', 'dentist', 'cinema'];
+  const src = n => `img/${n}.webp${G.PREVIEW_ONLY ? '' : '?v=4'}`;
+  const img = (n, cls, css) => `<img class="${cls || ''}"${css ? ` style="${css}"` : ''} src="${src(n)}" alt="" decoding="sync" draggable="false">`;
+  const avatar = (i, cls, mood) => img(`${KIN[i % 8]}_${mood || 'calm'}`, 'av ' + (cls || ''), '--c:' + COLORS[i % 8]);
   // Three pictures on top of each other: the mouth and the blink are switched on by CSS.
   const goose = (kind, cls) => kind === 'win' ? `<span class="goose win ${cls || ''}">${img('quizu')}</span>`
     : (k => `<span class="goose ${k} ${cls || ''}">${img(k + '0')}${img(k + 'b', 'g-blink')}${img(k + '1', 'g-open')}</span>`)(kind === 'spy' ? 'spy' : 'quiz');
   const place = (id, cls) => `<span class="scene pl-${id} ${cls || ''}">${img('p_' + id)}</span>`;
   const spyIcon = cls => `<span class="scene pl-spy ${cls || ''}">${img('spy0')}</span>`;
-  const bits = { lobby: 14, quiz: 16, spy: 18 };
-  const backdrop = k => `<div class="backdrop bd-${k}" style="background-image:url(${src('b_' + k)})">${Array.from({ length: bits[k] }, (_, i) => `<i class="t${i % 3}" style="left:${(i * 37 + 6) % 100}%;top:${(i * 23 + 4) % (k === 'spy' ? 40 : 78)}%"></i>`).join('')}</div>`;
+  const bits = { lobby: 14, quiz: 16, spy: 26 };
+  const backdrop = k => `<div class="backdrop bd-${k}" style="background-image:url(${src('b_' + k)})">${Array.from({ length: bits[k] }, (_, i) => `<i class="t${i % 3}" style="left:${(i * 37 + 6) % 100}%;top:${(i * 23 + 4) % (k === 'spy' ? 70 : 60)}%"></i>`).join('')}</div>`;
   // Load everything early, so nothing pops in during a game.
   const keep = [], load = l => l.forEach(n => { const x = new Image(); x.src = src(n); keep.push(x); });
   const preload = tv => {

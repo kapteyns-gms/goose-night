@@ -76,12 +76,15 @@
   };
   // --- music: each function plays one eighth note
   const B = o => Object.assign({ dest: bus }, o);
-  const chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
   const TUNES = {
-    lobby: { beat: .235, play(t, i) {
-      const c = chords[(i >> 3) % 4], e = i % 8; if (e % 4 === 0) tone(t, c[e ? 2 : 0] - (e ? 24 : 12) - (e ? 0 : 12), .24, B({ v: .3, w: 'triangle' }));
-      if (e % 2) c.forEach(m => tone(t, m, .09, B({ v: .06, w: 'square', cut: 1500 }))); if (e === 2 || e === 6) hiss(t, .06, B({ f: 5500, v: .06 }));
-      const mel = [79, 0, 76, 79, 0, 84, 83, 0, 81, 0, 79, 76, 0, 72, 0, 0, 77, 0, 77, 81, 0, 84, 81, 0, 79, 0, 74, 77, 0, 74, 71, 0][i % 32]; if (mel && (i >> 5) % 2) tone(t, mel, .2, B({ v: .11, w: 'sine' }));
+    // A slow lounge groove: electric piano chords, a bass line and hi-hats.
+    lobby: { beat: .29, play(t, i) {
+      const sw = i % 2 ? .06 : 0, bar = (i >> 3) % 4, e = i % 8, root = [45, 50, 43, 48][bar], ch = [[55, 60, 64, 67], [54, 60, 64, 69], [53, 57, 59, 64], [52, 55, 59, 62]][bar];
+      const b = { 0: 0, 3: 12, 4: 7, 6: 10 }[e]; if (b !== undefined) tone(t, root + b - 12, .3, B({ v: .34, cut: 900 }));
+      if (e === 0 || e === 3) ch.forEach((m, k) => tone(t + sw + k * .008, m, e ? .5 : .9, B({ v: .06, w: 'sine' })));
+      if (e === 3) ch.forEach(m => tone(t + sw, m + 12, .25, B({ v: .012, w: 'square', cut: 2400 })));
+      hiss(t + sw, .04, B({ type: 'highpass', f: 8000, v: e % 2 ? .03 : .05 })); if (e === 2 || e === 6) hiss(t, .12, B({ f: 1900, v: .13 })); if (e === 0 || e === 5) tone(t, 40, .14, B({ to: 28, v: .4, w: 'sine' }));
+      const mel = { 34: 76, 35: 74, 37: 72, 42: 69, 43: 72, 45: 74, 50: 71, 51: 69, 53: 67, 58: 67, 59: 69, 61: 71 }[i % 64]; if (mel) tone(t + sw, mel, .45, B({ v: .1, w: 'sine', a: .02 }));
     } },
     think: { beat: .2, play(t, i) {
       const r = [57, 57, 53, 52][(i >> 4) % 4], n = [0, 7, 12, 7, 15, 12, 7, 12][i % 8]; tone(t, r + n, .16, B({ v: .13, w: 'sine' }));

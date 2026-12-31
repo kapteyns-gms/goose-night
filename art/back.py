@@ -1,111 +1,105 @@
-import sys,os; sys.path.insert(0,'.'); from lib import *; from goose import eye,INK
-def cloud(x,y,z,s=1,c='#ffffff',e=.25):
-    m=mat(c,.9,.3,0,e); random.seed(int(x*31+z*17)); blob([ball((x+dx*s,y,z+dz*s),(r*s,r*s*.8,r*s),m) for dx,dz,r in((0,.12,.5),(-.55,0,.36),(.55,.02,.38),(-.95,-.1,.22),(.98,-.1,.24),(.2,.34,.32),(0,-.12,.4))],m,.06*s,5)
-def lolly(x,y,h,r,c1,c2,lean=0):
-    tube([(x,y,0),(x+lean*.5,y,h*.5),(x+lean,y,h)],.06,mat('#ffffff',.4)); cyl((x+lean,y-.02,h+r*.7),r,.22,mat(c1,.25,.2,.6),(90,0,0),bev=.1)
-    pts=[]; 
-    for i in range(40): a=i*.42; q=r*.9*i/40; pts.append((x+lean+math.cos(a)*q,y-.14,h+r*.7+math.sin(a)*q))
-    tube(pts,.055,mat(c2,.3,.2,.6))
-def shroom(x,y,s,c):
-    tube([(x,y,0),(x+.03*s,y,.5*s),(x,y,1.0*s)],.2*s,mat('#fff3e2',.6),[1.15,.85,.9]); o=ball((x,y,1.0*s),(.75*s,.75*s,.52*s),mat(c,.35,.2,.4)); b=o.modifiers.new('b','BOOLEAN'); k=box((x,y,.45*s),(3*s,3*s,1.0*s),None,0); k.hide_render=True; b.object=k; b.solver='EXACT'
-    ball((x,y,.95*s),(.68*s,.68*s,.1*s),'#ffe9d6')
-    for a,q,r in((-100,.45,.13),(-60,.6,.09),(-135,.62,.1),(-80,.18,.1)): t=math.radians(a); X=math.cos(t)*q*s; Y=math.sin(t)*q*s; ball((x+X,y+Y,(1.0+.52*math.sqrt(max(0,1-(q/.75)**2)))*s),(r*s,r*s,r*.8*s),'#ffffff')
-def island(x,y,z,s,house=True):
-    blob([ball((x,y,z),(.9*s,.75*s,.2*s),'#8ee08f')],mat('#8ee08f',.8),.05*s,3); blob([ball((x,y,z-.22*s),(.8*s,.65*s,.28*s),'#d9a57a'),ball((x+.1*s,y,z-.55*s),(.45*s,.4*s,.35*s),'#d9a57a'),ball((x+.05*s,y,z-.85*s),(.2*s,.2*s,.28*s),'#d9a57a')],mat('#d9a57a',.8),.05*s,4)
-    if house: box((x-.2*s,y-.1*s,z+.42*s),(.5*s,.45*s,.5*s),mat('#fff6ea',.6),.05*s); cyl((x-.2*s,y-.1*s,z+.86*s),.48*s,.5*s,mat('#ff7f9f',.5),r2=.03,bev=.03); ball((x-.2*s,y-.34*s,z+.36*s),(.1*s,.05*s,.17*s),mat('#a88bff'))
-    for dx,r in((.42,.24),(.62,.16)): cyl((x+dx*s,y,z+.3*s),.05*s,.3*s,mat('#b77a4e')); ball((x+dx*s,y,z+(.42+r)*s),r*1.2*s,mat('#5fcf9a',.7))
-def balloon(x,y,z,s,cs):
-    o=ball((x,y,z),(.8*s,.8*s,.9*s),mat(cs[0],.4,.2,.3),seg=48); o.data.materials.append(mat(cs[1],.4,.2,.3))
-    for p in o.data.polygons: p.material_index=int((math.atan2(p.center.y,p.center.x)+math.pi)/(2*math.pi)*12)%2
-    cyl((x,y,z-.9*s),.18*s,.2*s,mat(cs[0]),r2=.3*s); 
-    for sx in(-1,1): tube([(x+sx*.2*s,y-.1*s,z-.95*s),(x+sx*.17*s,y-.1*s,z-1.35*s)],.012*s,'#ffffff')
-    box((x,y,z-1.5*s),(.4*s,.35*s,.3*s),mat('#d99a5f',.7),.07*s); torus((x,y,z-1.36*s),.2*s,.04*s,mat('#ffd44d'),s=(1,.9,1))
-def flower(x,y,s,c):
-    tube([(x,y,0),(x+.02,y,.3*s),(x,y,.5*s)],.02*s,mat('#4fb870')); 
-    for i in range(6): a=i*math.pi/3; ball((x+math.cos(a)*.12*s,y-.02,.55*s+math.sin(a)*.12*s),(.085*s,.05*s,.085*s),mat(c,.5))
-    ball((x,y-.05,.55*s),.075*s,mat('#ffd44d',.4))
-def ribbon_floor(c,z=0): box((0,4,z-.5),(60,40,1),mat(c,.5,.1,.3),0)
+import sys,os; sys.path.insert(0,'.'); from lib2 import *
+def slats(y,z0,z1,c1,c2,x0=-12,x1=12,w=.5):
+    n=int((x1-x0)/w)
+    for i in range(n): box((x0+(i+.5)*w,y+(i%2)*.06,(z0+z1)/2),(w*.94,.16,z1-z0),mat(c1 if (i*7)%3 else c2,.42,0,.35),.03)
+def disco(p,r):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=22,radius=r,location=p); o=bpy.context.object; o.data.materials.append(mat('#e8e4dc',.08,0,0,0,1)); o.data.materials.append(mat('#0f0d0d',.6)); m=o.modifiers.new('w','WIREFRAME'); m.thickness=r*.022; m.use_replace=False; m.material_offset=1
+    random.seed(4)
+    for v in o.data.vertices: v.co*=1+random.uniform(-.012,.012)
+    cyl((p[0],p[1],p[2]+r+1.5),.02,3,mat('#0f0d0d'),bev=0)
+def spot(p,t,e,ang=30,c='#fff',size=.3,blend=.6):
+    l=bpy.data.lights.new('s','SPOT'); l.energy=e; l.spot_size=math.radians(ang); l.spot_blend=blend; l.color=hexc(c)[:3]; l.shadow_soft_size=size; o=bpy.data.objects.new('s',l); bpy.context.collection.objects.link(o); o.location=p; o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); return o
+def pendant(x,y,z,c,s=1):
+    cyl((x,y,z+2.5),.015,4.4,mat('#0f0d0d'),bev=0); ball((x,y,z),(.42*s,.42*s,.30*s),mat(c,.25,0,.8)); cyl((x,y,z-.24*s),.34*s,.10*s,mat('#ffe2ae',.3,0,0,7)); point((x,y,z-.6*s),70*s,'#ffc27a',.25)
 def lobby():
-    sky([(.18,'#ffe3c9'),(.42,'#ffc6e0'),(.68,'#b9c8ff'),(1,'#7cc4ff')],.95)
-    cols=['#ff8f9f','#ffb86b','#ffe07a','#8fe3a0','#7cc9ff','#b79bff']
-    for i,c in enumerate(cols): torus((-1.6,16,-1.0),9.2-i*.52,.27,mat(c,.7,.2,0,.25),(90,0,0))
-    ball((6.6,14,7.9),1.15,mat('#ffe27a',.6,.2,0,.9)); 
-    for i in range(12): a=i*math.pi/6; ball((6.6+math.cos(a)*1.65,14.2,7.9+math.sin(a)*1.65),(.36,.2,.13),mat('#ffc95c',.6,.2,0,.8),(0,-math.degrees(a),0))
-    for sx in(-1,1): ball((6.6+sx*.38,12.9,8.05),(.1,.06,.16),mat(INK,.2,0)); ball((6.6+sx*.66,12.98,7.75),(.15,.05,.09),mat('#ff9f8a',.6))
-    tube([(6.35,12.88,7.8),(6.5,12.84,7.66),(6.7,12.84,7.66),(6.85,12.88,7.8)],.04,mat(INK,.4))
-    for a in((-8.5,12,7.2,1.6),(-3.2,14,8.4,1.2),(2.6,13,7.6,1.5),(9.8,12,6.0,1.4),(-11,13,4.6,1.7),(3.5,15,4.8,1.3)): cloud(*a)
-    island(-6.6,7,4.55,1.15); island(1.2,9,5.3,.9,False); balloon(-1.3,7,5.0,.72,('#ff7f9f','#fff3e0')); balloon(9.0,11,7.0,.5,('#a88bff','#ffe07a'))
-    for x,y,r,c in((-9,9,5.2,'#9be3a2'),(0,11,6.2,'#86d9a4'),(9,9,5.4,'#9be3a2'),(-4.5,5.5,4.2,'#7ed394'),(5,5.5,4.4,'#74cc92')): ball((x,y,-r*.52),(r*1.25,r*.7,r*.86),mat(c,.85,.1,0),seg=72)
-    ball((0,.6,-3.6),(14,3.6,4.35),mat('#8fe08f',.85,.1,0),seg=96)
-    lolly(-5.9,2.5,1.5,.62,'#ff8fc0','#ffffff',-.1); lolly(-4.9,3.2,1.0,.42,'#7cc9ff','#ffffff',.08); lolly(6.4,2.6,1.55,.6,'#ffd44d','#ff7f9f',.12); 
-    shroom(-7.0,2.2,.9,'#ff6f7d'); shroom(7.4,1.8,.95,'#a88bff'); shroom(5.2,2.6,.55,'#ff9a5c')
-    for i,(x,y) in enumerate(((-4.6,-.6),(-4.0,.2),(-3.4,-1.0),(4.3,-.5),(4.9,-1.1),(3.6,-1.1),(-5.3,-1.0),(5.6,-.2),(-2.9,.3),(3.1,.3))): 
-        f0=set(bpy.data.objects); flower(x,y,.62,['#ff9cc4','#ffffff','#c9b5ff','#ffb86b'][i%4]); z=-3.6+4.35*math.sqrt(max(0,1-(x/14)**2-((y-.6)/3.6)**2))
-        for o in bpy.data.objects:
-            if o not in f0: o.location.z+=z-.02
-    area((-7,-8,11),(0,3,2),2600,6,'#fff0dc'); area((9,-6,6),(0,3,2),700,6,'#ffd0e6'); area((0,16,14),(0,4,3),900,8)
+    world('#4a3a34',.35); slats(7,-1,11,'#4a2716','#5c3320'); box((0,3,-.5),(40,20,1),mat('#2a1510',.16,0,.8),0)
+    # painted stripes sweeping across the wall
+    for i,c in enumerate(('#7a1420','#d9531e','#eda52e','#f1e0bc','#1f7a78')):
+        r=1.0+(4-i)*.42; R=5.7-i*.42; m=mat(c,.55,0,.15); pts=[(-12,6.86,R)]+[(-1.2+math.sin(a)*(r+.0),6.86,R-(r)+math.cos(a)*r) for a in [k*math.pi/48 for k in range(25)]]
+        x=-1.2+r; pts+=[(x,6.86,-.5)]
+        for k,(u,v) in enumerate(zip(pts,pts[1:])):
+            d=math.hypot(v[0]-u[0],v[2]-u[2]); ang=math.degrees(math.atan2(v[2]-u[2],v[0]-u[0])); box(((u[0]+v[0])/2,6.84-.001*i-(k%2)*.006,(u[2]+v[2])/2),(d+(.03 if d<1 else .02),.05,.38),m,.0,(0,-ang,0)).data.shade_flat()
+    disco((-.9,4.6,6.15),.95)
+    # velvet sofa
+    S=velvet('#8a3a12'); blob([box((-5.5,4.4,.55),(4.0,1.3,.55),S,.2),box((-5.5,5.0,1.25),(4.0,.5,1.3),S,.22),box((-7.5,4.4,.85),(.5,1.4,1.0),S,.2),box((-3.5,4.4,.85),(.5,1.4,1.0),S,.2)],S,.06,4)
+    for x in(-6.5,-5.5,-4.5): 
+        for z in(1.15,1.5): ball((x,4.70,z),.05,gold())
+    for x in(-7.2,-3.8): cyl((x,3.9,.13),.05,.28,gold())
+    ball((-6.6,4.2,1.15),(.42,.2,.42),mat('#1f6a66',.9,0,0),(12,10,0)); ball((-4.3,4.2,1.12),(.40,.2,.40),mat('#d99a2a',.9,0,0),(12,-14,0))
+    # sideboard with a record player and speakers
+    W=mat('#6b3a1e',.3,0,.5); box((4.6,5.2,.85),(5.0,1.2,1.1),W,.05); 
+    for x in(2.9,4.6,6.3): box((x,4.58,.85),(1.55,.04,.9),mat('#7d4726',.3,0,.5),.02); ball((x+.55,4.53,.85),.05,gold())
+    for x in(2.5,6.7): cyl((x,4.9,.15),.05,.35,gold())
+    box((4.2,5.1,1.52),(1.5,1.0,.2),mat('#17120f',.25,0,.7),.04); cyl((4.05,5.05,1.65),.42,.04,mat('#0a0909',.15,0,1)); cyl((4.05,5.05,1.68),.15,.02,mat('#d9531e')); tube([(4.75,5.4,1.7),(4.72,5.1,1.75),(4.42,4.85,1.71)],.02,chrome())
+    for x in(2.75,6.2): 
+        box((x,5.2,2.05),(.9,.8,1.35),W,.05); 
+        for z,r in((1.82,.30),(2.42,.16)): cyl((x,4.78,z),r,.05,mat('#0f0d0d',.6),(90,0,0)); torus((x,4.76,z),r,.025,chrome(),(90,0,0)); ball((x,4.76,z),r*.35,mat('#1f1a18',.3,0,.6))
+    # mushroom lamp, arc lamp, plant
+    cyl((5.35,5.1,1.62),.18,.35,mat('#d9531e',.2,0,.8),r2=.1); o=ball((5.35,5.1,1.95),(.42,.42,.26),mat('#ff9a4a',.3,0,.5,1.6)); point((5.35,4.5,1.9),40,'#ffa050',.2)
+    pendant(7.2,3.6,5.5,'#d9531e',1.0); pendant(5.9,4.6,6.3,'#1f7a78',.85); pendant(-7.6,3.8,5.0,'#d99a2a',.9)
+    P=mat('#2f5a34',.45,0,.3); cyl((-8.6,3.6,.4),.45,.9,mat('#efe0c0',.4),r2=.55); random.seed(3)
+    for i in range(16): a=random.uniform(0,6.28); l=random.uniform(1.2,2.3); tube([(-8.6,3.6,.8),(-8.6+math.cos(a)*l*.3,3.6+math.sin(a)*l*.3,.8+l*.7),(-8.6+math.cos(a)*l*.7,3.6+math.sin(a)*l*.5,.8+l)],.14,P,[.3,1,.1])
+    for r,c in((3.4,'#6d1a23'),(2.9,'#d9531e'),(2.3,'#eda52e'),(1.6,'#efe0c0'),(.9,'#6d1a23')): cyl((-.1,1.8,.01+(3.4-r)*.004),r,.02,mat(c,.95,0,0),bev=0,v=96).scale=(1.3,.75,1)
+    spot((-3,-6,10),(-1,6,4),4600,60,'#ffd9a8',1.2); spot((2,-4,9),(-.9,4.6,6),900,14,'#ffffff'); spot((-.6,-3,8),(-.2,1.6,0),900,26,'#ffe6c0'); area((8,-4,7),(4,5,2),700,4,'#ff8a4a'); area((-9,-3,6),(-5,5,2),620,4,'#4fb8b0')
+    random.seed(9)
+    for i in range(70): ball((random.uniform(-8.5,8.5),6.78,random.uniform(1.8,8.5)),(.06,.01,.045),mat('#fff1d0',.4,0,0,random.choice([1.2,2,3])))
     camera((0,-13,3.4),(0,4,3.05),lens=39.5)
 def quiz():
-    world('#ffd9f0',.75); box((0,7,4),(40,.4,20),mat('#ff9fcb',.8,.1,0),0)
-    for i in range(-7,8): # soft striped wall
-        if i%2: box((i*1.5,6.75,5),(1.5,.12,14),mat('#ffb5d8',.8,.1,0),.05)
-    random.seed(5)
-    for i in range(-6,7):
-        for j in range(5): 
-            if (i+j)%2==0: heart3((i*1.5,6.6,1.7+j*1.5),.2,mat('#ffd9ec',.6),.25) if j%2 else poly(star(.22,.11),.06,mat('#ffe9a8',.5,0,.2,.15),(i*1.5,6.6,1.7+j*1.5))
-    box((0,3,-.5),(40,20,1),mat('#a78bff',.18,.05,.8),0)
-    for i in range(-9,10):
-        for j in range(5):
-            if (i+j)%2: box((i*1.3,-3.4+j*1.7,.004),(1.28,1.68,.02),mat('#bda6ff',.18,.05,.8),0)
-    # round stage under the host
-    for r,z,c in((2.35,.14,'#ff7f9f'),(2.0,.40,'#ffd44d'),(1.68,.64,'#fff3e0')): cyl((-3.95,1.0,z),r,.27,mat(c,.3,.1,.6),bev=.08,v=96)
-    for i in range(26): a=i/26*2*math.pi; ball((-3.95+math.cos(a)*2.37,1.0+math.sin(a)*2.37,.15),.075,mat('#fff6c8',.3,0,0,2.2))
-    C=mat('#ff5f86',.65,.2,.05); C2=mat('#ff7a9c',.65,.2,.05)
-    for sx in(-1,1):
-        for i in range(7): x=sx*(7.4-i*.36); w=.27-.012*i; tube([(x,3.4-(i%2)*.18,8),(x,3.4-(i%2)*.18,4.4),(x+sx*(.10*i),3.3-(i%2)*.18,2.7),(x+sx*(.02*i),3.3-(i%2)*.18,0)],w,C if i%2 else C2)
-        torus((sx*6.6,3.15,2.75),1.0,.11,mat('#ffd44d',.3,0,.5),(0,0,0),(1,.42,1.2)); ball((sx*5.75,2.85,2.6),.17,mat('#ffd44d',.3,0,.5)); 
-    for i in range(9):
-        o=ball((-6.9+i*1.72,2.9,6.72),(1.0,.34,.92),C if i%2 else C2); torus((-6.9+i*1.72,2.72,6.72),.93,.05,mat('#ffd44d',.3,0,.5),(90,0,0),(1.02,.94,1))
-    for i in range(16): ball((-6.6+i*.88,2.4,6.62),.13,mat('#fff3b8',.3,0,0,3.2))
-    for x,y,z,r,c in((6.1,1.6,.55,.55,'#7ce0d3'),(5.2,.9,.3,.3,'#ffd44d'),(6.7,.5,.32,.32,'#ff8fb8')): ball((x,y,z),r,mat(c,.12,.1,1))
-    random.seed(8)
-    for i in range(70): box((random.uniform(-7,7),random.uniform(-3.2,3),.03),(.13,.07,.015),mat(random.choice(['#ff6f8f','#ffd44d','#7ce0d3','#ffffff','#7cc9ff']),.5),0,(random.uniform(-15,15),random.uniform(-15,15),random.uniform(0,180)))
-    area((-6,-8,10),(-2,2,2),1500,5,'#fff0dc'); area((7,-7,7),(1,3,2),700,5,'#e2d5ff'); area((-4,-1,8.5),(-3.95,1,.5),260,1.2,'#fff6d8')
+    world('#3a2830',.25); slats(8,-1,12,'#1d0f12','#251316',w=.62); box((0,3,-.5),(44,22,1),mat('#120b0d',.09,0,1),0)
+    cx=-4.75
+    for i,(c,e) in enumerate((('#f1e0bc',0),('#eda52e',0),('#d9531e',0),('#7a1420',0),('#1f7a78',0))):
+        r=2.35+i*.72; y=5.2+i*.28
+        def band(R,w,dep,m,y_):
+            N=44; 
+            for k in range(N): a0=math.pi*k/N; a=a0+math.pi/N/2; box((cx+math.cos(a)*R,y_,.9+math.sin(a)*R),(math.pi*(R+w/2)/N*1.04,dep,w),m,0,(0,-math.degrees(a)+90,0))
+            for sx in(-1,1): box((cx+sx*R,y_,.4),(w,dep,1.0),m,0)
+        band(r,.58,.7,mat(c,.35,0,.4),y); band(r-.30,.045,.74,mat('#ffb050',.3,0,0,4),y-.02)
+    ball((cx,7.2,1.2),(2.6,.05,2.6),mat('#d9480c',.6,0,0,.75))
+    # stage
+    for r,z,c in((2.75,.10,'#1d1214'),(2.45,.28,'#4a1218')): cyl((-3.95,1.0,z),r,.2,mat(c,.12,0,1),bev=.03,v=96); torus((-3.95,1.0,z+.09),r,.025,gold(),(0,0,0))
+    for i in range(44): a=i/44*2*math.pi; ball((-3.95+math.cos(a)*2.77,1.0+math.sin(a)*2.77,.10),.045,mat('#ffdfae',.3,0,0,9))
+    # curtain and light columns on the right
+    C=velvet('#5a1019')
+    for i in range(16): tube([(3.2+i*.42,6.6-(i%2)*.2,-.2),(3.2+i*.42,6.6-(i%2)*.2,11)],.27,C)
+    for x,c in((2.5,'#ff5a08'),(8.35,'#ff5a08')): box((x,5.6,3),(.16,.16,8),mat(c,.3,0,0,2.2),.03)
+    for i in range(7): cyl((3.3+i*.8,4.6,8.05),.17,.4,mat('#0f0b0b',.3,0,.5),(28,0,0)); ball((3.3+i*.8,4.45,7.85),.13,mat('#ffe2ae',.3,0,0,12))
+    spot((-7,-7,10),(-4,1,1),1500,30,'#ffe6c4',.8); spot((-1,1,10),(-3.95,1,0),900,34,'#fff0d8'); spot((9,-6,9),(6,6,3),1500,40,'#ff7a4a',1); spot((-10,-4,8),(-5,6,3),1700,55,'#ffcf9a',1.5); area((0,-9,6),(0,4,2),160,6,'#6fc8c0')
     camera((0,-13,3.3),(0,4,2.75),lens=39.5)
 def spy():
-    sky([(.2,'#ff9fc0'),(.42,'#b07be0'),(.7,'#6f6be0'),(1,'#474dc0')],.95)
-    ball((.3,20,9.1),1.7,mat('#fff0c0',.7,.2,0,1.0)); 
-    for sx in(-1,1): tube([(.3+sx*.65-.22,18.4,9.4),(.3+sx*.65-.1,18.36,9.28),(.3+sx*.65+.1,18.36,9.28),(.3+sx*.65+.22,18.4,9.4)],.05,mat(INK,.4)); ball((.3+sx*1.05,18.6,8.95),(.24,.06,.14),mat('#ffb0a0',.6))
-    tube([(.05,18.34,8.98),(.2,18.3,8.84),(.4,18.3,8.84),(.55,18.34,8.98)],.05,mat(INK,.4))
-    random.seed(3)
-    for i in range(34): poly(star(.13,.06),.03,mat('#fff3b8',.5,0,0,2.5),(random.uniform(-13,13),19,random.uniform(5.8,12.6)),(90,random.uniform(0,60),0))
-    for a in((-8,16,9.3,1.4),(7.5,16,8.6,1.6),(-3.2,17,7.0,1.2)): cloud(*a,c='#c9b3ff',e=.12)
-    pal=['#7f6be0','#ff8fb8','#5fa8ff','#ffb06b','#6fd6c4','#a88bff','#ff7f9f']; roof=['#ff7f9f','#5b57c9','#ffd44d','#7f6be0','#ff8f6b']
-    def house(x,y,w,h,i):
-        box((x,y,h/2),(w,1.4,h),mat(pal[i%7],.7,.1,.05),.14); k=i%3
-        if k==0: cyl((x,y,h+.45),w*.74,.95,mat(roof[i%5],.6),(0,0,45),r2=.04,bev=.05,v=4)
-        elif k==1: ball((x,y,h),(w*.5,.68,.6),mat(roof[i%5],.5))
-        else: box((x,y,h+.06),(w+.2,1.6,.22),mat(roof[i%5],.6),.08); cyl((x+w*.2,y,h+.4),.12,.6,mat('#fff3e0'))
-        n=max(1,int(w/.62)); 
+    sky([(.2,'#5a5c60'),(.45,'#2a2b2f'),(1,'#0b0b0d')],.55); 
+    ball((-5.8,24,11.2),1.5,mat('#f2f2ee',.7,0,0,2.2))
+    B=['#3a3a3d','#2c2c2f','#454548','#333336']
+    def block(x,y,w,h,i,lit=.25):
+        box((x,y,h/2),(w,1.6,h),mat(B[i%4],.8,0,.05),.04); box((x,y,h+.05),(w+.18,1.8,.16),mat('#1c1c1f',.6),.02); n=max(1,int(w/.62)); random.seed(i*7+3)
         for a in range(n):
-            for b in range(int((h-.5)/.85)):
-                lit=(a*3+b*5+i)%4!=0; X=x-(n-1)*.31+a*.62; Z=.95+b*.85; box((X,y-.70,Z),(.34,.08,.46),mat('#fff3e0',.6),.05); box((X,y-.735,Z),(.25,.05,.37),mat('#ffd76b' if lit else '#4a4596',.5,0,0,1.4 if lit else 0),.03)
-    for i,x in enumerate((-10.5,-8.4,-6.2,-4.1,-1.9,.4,2.6,4.7,6.9,9.1,11)): house(x,9.5,1.9,[3.4,4.6,3.0,4.1,3.3,4.4,3.1,4.8,3.6,4.2,3.2][i],i)
-    for i,x in enumerate((-8.2,-6.3,6.4,8.4)): house(x,5.4,1.75,[2.6,2.0,2.1,2.8][i],i+3)
-    box((0,3,-.5),(50,22,1),mat('#6a5fc4',.35,.1,.5),0); random.seed(2)
-    for j in range(9):
-        for i in range(-10,11): 
-            if j<7: box((i*.9+(j%2)*.45,-3.6+j*.95,.01),(.84,.88,.07),mat(['#7a70d6','#8379df','#7268cd'][(i*7+j*3)%3],.35,.1,.5),.09)
-    # street lamp beside the talking player
-    L=mat('#3d3786',.35,0,.5); tube([(-7.1,1.6,0),(-7.1,1.6,2.4),(-7.0,1.6,4.6),(-6.2,1.6,5.05),(-5.6,1.6,4.8)],.075,L); cyl((-7.1,1.6,.18),.28,.36,L,r2=.14); cyl((-5.6,1.6,4.62),.42,.3,L,r2=.12); ball((-5.6,1.6,4.42),.25,mat('#fff0b0',.3,0,0,6)); point((-5.6,1.5,4.0),160,'#ffdf9a',.3)
-    tube([(7.0,1.8,0),(7.0,1.8,1.2),(7.0,1.8,2.3)],.07,L); ball((7.0,1.8,2.55),.3,mat('#fff0b0',.3,0,0,5)); point((7,1.6,2.4),90,'#ffdf9a',.3)
-    # mailbox and a cat on it
-    box((6.0,1.4,.55),(.62,.55,.95),mat('#ff6f7d',.4),.12); cyl((6.0,1.4,1.02),.31,.55,mat('#ff6f7d',.4),(90,0,0),bev=.05); box((6.0,1.10,.85),(.36,.05,.06),mat(INK,.4),.02)
-    B=mat('#3a3270',.6); ball((6.0,1.4,1.62),(.24,.2,.3),B); ball((6.0,1.34,2.0),(.25,.22,.21),B)
-    for sx in(-1,1): cyl((6.0+sx*.15,1.36,2.2),.09,.2,B,(0,sx*14,0),r2=.02,bev=0); ball((6.0+sx*.09,1.14,2.03),(.05,.03,.065),mat('#ffe07a',.3,0,0,1.5))
-    area((-6,-9,10),(0,3,2),900,6,'#cfc6ff'); area((8,-6,6),(0,3,2),450,6,'#ffb3d9'); area((0,14,9),(0,6,3),500,8,'#fff0c0')
+            for b in range(int((h-.8)/.95)):
+                on=random.random()<lit; X=x-(n-1)*.31+a*.62; Z=1.25+b*.95; box((X,y-.80,Z),(.36,.06,.62),mat('#1a1a1d',.5),.01); box((X,y-.83,Z),(.27,.03,.52),mat('#f4f1e6' if on else '#0e0f12',.1,0,1,2.2 if on else 0),.0); box((X,y-.85,Z),(.27,.02,.02),mat('#1a1a1d'),0)
+    for i,x in enumerate((-12,-9.9,-7.4,-5.2,5.0,7.2,9.6,12)): block(x,13,2.3,[8,9.5,7.4,8.6,9.0,7.6,9.8,8][i],i,.16)
+    for i,x in enumerate((-10.4,-8.2,-6.3,6.0,8.0,10.2)): block(x,8,1.95,[6.2,7.6,5.4,5.0,7.0,6.0][i],i+9)
+    for i,x in enumerate((-2.6,-.4,1.8,3.5)): block(x,19,2.4,[9,11.5,10,8.4][i],i+20,.12)
+    # wet cobbles
+    box((0,5,-.52),(50,34,1),mat('#0c0c0e',.05,0,1),0); random.seed(2)
+    for j in range(17):
+        for i in range(-13,14): g=random.choice(['#2b2b2e','#333337','#242427','#3a3a3e']); box((i*.62+(j%2)*.31,-3.4+j*.62,-.012),(.56,.56,.08),mat(g,.16,0,.9),.05)
+    L=mat('#17171a',.3,0,.5)
+    def lamp(x,y,s=1):
+        cyl((x,y,2.4*s),.06*s,4.8*s,L,bev=0); cyl((x,y,.25*s),.2*s,.5*s,L,r2=.09*s); tube([(x,y,4.7*s),(x+.0,y,4.9*s),(x,y,5.0*s)],.05*s,L); cyl((x,y,5.15*s),.13*s,.5*s,mat('#fff8e6',.3,0,0,14),r2=.22*s,bev=0); cyl((x,y,5.5*s),.32*s,.22*s,L,r2=.04*s); point((x,y-.3,4.7*s),380*s,'#fff8ec',.2)
+    lamp(-6.9,2.6); lamp(3.95,6.5,.9); lamp(-2.9,10,.85)
+    # the red phone booth
+    R=mat('#c4121c',.25,0,.7); x,y=1.75,4.2
+    box((x,y,.09),(1.3,1.3,.18),mat('#17171a',.4),.02); box((x,y,3.05),(1.28,1.28,.34),R,.05); cyl((x,y,3.3),.5,.22,R,r2=.3)
+    for sx in(-1,1):
+        for sy in(-1,1): box((x+sx*.55,y+sy*.55,1.55),(.14,.14,2.9),R,.02)
+    for z in(.35,.95,1.45,1.95,2.45): box((x,y-.57,z),(1.0,.06,.07 if z>.4 else .5),R,.01); box((x-.57,y,z),(.06,1.0,.07 if z>.4 else .5),R,.01); box((x+.57,y,z),(.06,1.0,.07 if z>.4 else .5),R,.01)
+    for dx in(-.18,.18): box((x+dx,y-.57,1.5),(.045,.05,2.3),R,.0)
+    box((x,y-.62,2.82),(.95,.05,.22),mat('#fff4e0',.3,0,0,4),.01); box((x,y+.4,1.6),(.4,.2,.6),mat('#17171a',.3,0,.6),.03); point((x,y,2.6),110,'#ffd9b8',.15); point((x,y-1.3,1.8),40,'#ff3a30',.4)
+    # a parked car, dark
+    K=mat('#101013',.08,0,1); blob([box((-3.6,6.4,.72),(3.5,1.4,.62),K,.25),ball((-3.5,6.4,1.15),(1.1,.62,.55),K),ball((-2.1,6.0,.72),(.5,.35,.42),K),ball((-5.0,6.0,.72),(.55,.35,.42),K)],K,.05,6)
+    for X in(-4.8,-2.3): cyl((X,5.72,.42),.40,.22,mat('#0a0a0b',.7),(90,0,0)); cyl((X,5.60,.42),.2,.04,chrome(),(90,0,0))
+    ball((-1.72,5.85,.85),.15,mat('#fffaf0',.3,0,0,12))
+    spot((9,16,9),(0,3,0),5200,50,'#e8eefc',.8); spot((-9,17,10),(-2,3,0),4200,50,'#ffffff',.8); area((0,-9,7),(0,4,2),170,6,'#dfe6f2')
     camera((0,-13,3.4),(0,4,3.05),lens=39.5)
 if __name__=='__main__':
     t=sys.argv[1]=='t'
     for n in sys.argv[2:]:
-        reset(); globals()[n](); render(os.path.abspath(f'out/b_{n}.png'),*((800,450,14) if t else (1600,900,18)),transparent=False)
+        reset(); globals()[n](); render(os.path.abspath(f'out/{"t_" if t else ""}b_{n}.png'),*((640,360,16) if t else (1600,900,28)),transparent=False)

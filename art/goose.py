@@ -1,68 +1,67 @@
-import sys; sys.path.insert(0,'.'); from lib import *
-WHITE='#fffaf2'; OR='#ff9a2e'; INK='#2b2140'
-def eye(x,y,z,s,look=(0,0),blink=False,happy=False,tilt=0):
-    if blink or happy:
-        k=1 if happy else -1
-        tube([(x-s*.8,y-.02,z-(.25*s*k)),(x-s*.4,y-.08,z+.35*s*k),(x+s*.4,y-.08,z+.35*s*k),(x+s*.8,y-.02,z-.25*s*k)],s*.17,mat(INK,.4,0)); return
-    ball((x,y,z),(s*.86,s*.5,s),mat(INK,.12,0,1)); ball((x-s*.28+look[0],y-s*.42,z+s*.36),(s*.30,s*.14,s*.32),mat('#ffffff',.3,0,0,2)); ball((x+s*.3+look[0],y-s*.42,z-s*.36),(s*.15,s*.09,s*.15),mat('#ffffff',.3,0,0,1.5))
-D=.30
-def lift(before,d=D):
-    for o in bpy.data.objects:
-        if o not in before: o.location.z+=d
-def goose(kind='quiz',mouth=0,blink=False,up=False):
-    # chubby body, short neck and a big head melted into one shape
-    blob([ball((0,0,.78),(.80,.70,.80),WHITE),ball((0,.12,1.35),(.42,.38,.8),WHITE),ball((0,0,2.12+D),(.66,.60,.60),WHITE),ball((0,.62,.86),(.28,.42,.28),WHITE,(35,0,0))],WHITE,.035,14)
-    n0=set(bpy.data.objects)
-    for sx in (-1,1):
-        eye(sx*.27,-.53,2.24,.155,blink=blink,happy=up)
-        ball((sx*.47,-.42,2.0),(.13,.05,.085),mat('#ff9fb2',.6,.2,0),(0,0,sx*42))
-    a=mouth*26
-    ball((0,-.72,2.03),(.27,.36,.105),mat(OR,.35),( -6-a*.25,0,0)); ball((0,-.64,2.08),(.20,.22,.12),mat(OR,.35))
-    if mouth: 
-        ball((0,-.60,1.96),(.20,.25,.10*mouth+.03),mat('#a8273f',.5)); ball((0,-.68,1.915-.05*mouth),(.13,.2,.045),mat('#ff7d92',.4))
-    ball((0,-.62,1.95-.115*mouth),(.215,.27,.06),mat('#f07f16',.35),(a,0,0))
-    for sx in (-1,1): ball((sx*.07,-.93,2.115),(.022,.03,.018),mat('#b85a08'))
-    lift(n0)
-    # feet
-    for sx in (-1,1):
-        for t in (-1,0,1): ball((sx*.34+t*.12,-.52-(.05 if t==0 else 0),.06),(.085,.2,.07),mat(OR,.35),(0,0,-t*24))
-        ball((sx*.34,-.36,.08),(.17,.2,.085),mat(OR,.35))
+import sys,os; sys.path.insert(0,'.'); from lib2 import *
+W='#f3eee4'; OR='#e8872b'
+def host(kind='quiz',mouth=0,blink=False,up=False):
+    F=fur(W); hz=3.02
+    blob([ball((0,.05,1.05),(.74,.60,.85) if kind=='quiz' else (.5,.42,.8),F),ball((0,.06,1.95),(.30,.29,.75),F),ball((0,.02,2.55),(.27,.27,.6),F),ball((0,-.03,hz),(.47,.50,.43),F),ball((0,-.30,hz-.06),(.33,.3,.28),F)],F,.03,10)
+    # long bill
+    B=mat(OR,.38,.1,.3); a=mouth
+    blob([ball((0,-.62,hz-.05),(.23,.28,.13),B),ball((0,-.88,hz-.12),(.19,.26,.075),B),ball((0,-.55,hz+.06),(.14,.18,.12),B)],B,.018,6)
+    blob([ball((0,-.60,hz-.17-.07*a),(.19,.24,.07),B),ball((0,-.80,hz-.21-.15*a),(.155,.22,.05),B)],B,.018,5)
+    if a: ball((0,-.66,hz-.16-.05*a),(.155,.22,.07),mat('#5d1220',.5)); ball((0,-.74,hz-.185-.09*a),(.10,.17,.035),mat('#d8606a',.4))
+    for s in(-1,1): ball((s*.06,-1.0,hz-.075),(.018,.03,.012),mat('#7a3a0c'))
+    for s in(-1,1): eyeball(s*.225,-.40,hz+.13,.135,'#3c7d7a' if kind=='quiz' else '#5d7480',fur('#d3c7b4' if kind=='quiz' else '#bdbcbc'),44 if not up else 30,s*-7,(.05,0),blink)
+    # one raised eyebrow
+    H=mat('#1c1512',.45,0,.35)
+    for s,dz,r in((-1,.0,14),(1,.075,-22)): tube([(s*.36,-.46,hz+.27+dz*.5),(s*.24,-.54,hz+.335+dz),(s*.10,-.55,hz+.29+dz*.4)],.032,H,[.6,1.1,.8])
     if kind=='quiz':
-        coat=mat('#ff5d7a',.5,.15,.15); 
-        torus((0,.06,1.36),.47,.1,coat,(8,0,0))
-        # jacket: a slightly larger shell, open at the front
-        o=ball((0,.045,.80),(.875,.775,.72),coat,seg=128); bm=o.modifiers.new('b','BOOLEAN'); c=ball((0,-1.0,.82),(.36,.8,1.0),None,seg=96); c.hide_render=True; bm.object=c; bm.solver='EXACT'
-        c2=box((0,0,.05),(3,3,.62),None,0); c2.hide_render=True; b2=o.modifiers.new('b2','BOOLEAN'); b2.object=c2; b2.solver='EXACT'
-        random.seed(4)
-        for i in range(26):
-            az=(-1 if i%2 else 1)*(.62+(i//2*.37)%1.0); z=.48+(i*.31)%.74; k=math.sqrt(max(0,1-((z-.8)/.72)**2))
-            x=math.sin(az)*.875*k; y=-math.cos(az)*.775*k+.045; ball((x,y,z),.034,mat('#ffe07a',.2,0,.5,.35))
-        for sx in (-1,1): ball((sx*.21,-.60,1.33),(.2,.1,.15),mat('#ffd44d',.35),(0,sx*-14,sx*14))
-        ball((0,-.67,1.33),(.085,.07,.085),mat('#ffb81f',.35))
-        for z in (1.04,.84): ball((0,-.70 if z>.9 else -.725,z),.045,mat('#8a5cf0',.3))
-        # small tilted top hat
-        n0=set(bpy.data.objects); g=[cyl((.16,.02,2.72),.40,.07,mat('#7a4ff0',.45),(0,14,0),bev=.03),cyl((.235,.02,2.99),.235,.5,mat('#7a4ff0',.45),(0,14,0),r2=.285,bev=.04),cyl((.185,.02,2.80),.253,.13,mat('#ffd44d',.35),(0,14,0),bev=.02)]
-        tube([(.40,-.08,2.8),(.52,-.12,3.05),(.62,-.1,3.3),(.80,-.08,3.36)],.05,mat('#ff8fc0',.6),[.7,1.5,1.7,.5]); lift(n0); wing=coat
+        # pompadour and sideburns
+        blob([ball((0,.02,hz+.33),(.43,.42,.21),H),ball((-.06,-.27,hz+.45),(.33,.24,.19),H),ball((.14,-.32,hz+.47),(.23,.2,.16),H),ball((0,.26,hz+.14),(.40,.27,.32),H),ball((-.43,-.08,hz+.08),(.07,.13,.27),H),ball((.43,-.08,hz+.08),(.07,.13,.27),H)],H,.025,6)
+        # amber aviators low on the bill
+        G=gold()
+        for s in(-1,1): torus((s*.235,-.60,hz+.075),.178,.017,G,(84,0,s*8),(1,.88,1)); o=ball((s*.235,-.60,hz+.075),(.175,.012,.155),mat('#ffb03a',.03,0,1,0,0,0,.2)); tube([(s*.41,-.56,hz+.13),(s*.48,-.25,hz+.14),(s*.47,.1,hz+.12)],.013,G)
+        tube([(-.07,-.66,hz+.13),(0,-.69,hz+.15),(.07,-.66,hz+.13)],.015,G)
+        J=velvet('#7a1420'); S=mat('#120d10',.25,0,.7); C=mat('#efe3cb',.6)
+        o=blob([ball((0,.07,1.02),(.82,.68,.80),J),ball((-.55,.05,1.42),(.34,.36,.28),J),ball((.55,.05,1.42),(.34,.36,.28),J)],J,.03,8)
+        # ruffled shirt
+        ball((0,-.46,1.32),(.27,.22,.52),C)
+        for i in range(6): z=1.70-i*.135; blob([ball((sx*.09+.0,-.665+abs(1.3-z)*.10,z),(.13,.05,.05),C,(18,0,sx*12)) for sx in(-1,1)],C,.015,2)
+        for s in(-1,1): blob([ball((s*.33,-.53,1.55),(.13,.07,.30),S,(0,s*24,s*28)),ball((s*.20,-.62,1.12),(.10,.06,.36),S,(0,s*16,s*18))],S,.02,5)
+        BT=mat('#e8622a',.3,.05,.6)
+        for s in(-1,1): blob([ball((s*.17,-.50,1.86),(.17,.09,.13),BT),ball((s*.27,-.48,1.86),(.09,.08,.17),BT)],BT,.018,5)
+        ball((0,-.54,1.86),(.06,.06,.065),BT); sl=J
     else:
-        coat=mat('#d9a066',.65,.1,.05); o=ball((0,.045,.80),(.875,.775,.73),coat,seg=128)
-        c2=box((0,0,.0),(3,3,.6),None,0); c2.hide_render=True; b2=o.modifiers.new('b2','BOOLEAN'); b2.object=c2; b2.solver='EXACT'
-        for sx in (-1,1): ball((sx*.24,-.52,1.32),(.28,.13,.17),mat('#c4874d',.65,.1,.05),(18,sx*30,sx*12))
-        for sx in (-1,1):
-            for z in (1.0,.74): ball((sx*.16,-.70 if z>.9 else -.72,z),.05,mat('#6b4327',.4))
-        torus((0,.045,.70),.80,.055,mat('#8a5a34',.5),s=(1.03,.92,1.2)); box((0,-.73,.70),(.2,.07,.17),mat('#ffd44d',.3,0,.5,0,.3),.03)
-        n0=set(bpy.data.objects); hat=mat('#d9a066',.65,.1,.05); cyl((0,.0,2.56),.80,.07,hat,(-6,0,0),bev=.03); blob([ball((0,.03,2.76),(.47,.45,.30),hat),ball((-.13,-.04,2.92),(.25,.3,.14),hat),ball((.13,-.04,2.92),(.25,.3,.14),hat)],hat,.03,6); torus((0,.02,2.64),.465,.055,mat('#7a4ff0',.5),(-6,0,0),(1,.96,1.2)); lift(n0); wing=coat
-    # wings: left one waves or rests, right one holds the prop
-    if up: tube([(-.66,-.02,1.12),(-.98,-.1,1.32),(-1.14,-.15,1.72)],.17,wing,[1.1,1.15,.95]); ball((-1.18,-.17,1.92),(.17,.13,.22),WHITE,(0,-10,0))
-    else: tube([(-.66,-.02,1.14),(-.95,-.14,.92),(-.98,-.34,.62)],.17,wing,[1.1,1.15,.95]); ball((-.96,-.42,.47),(.16,.14,.19),WHITE)
-    tube([(.66,-.02,1.14),(1.0,-.16,.98),(1.02,-.52,1.16)],.17,wing,[1.1,1.15,.95]); 
+        T=mat('#8f8f93',.8,0,.05); D=mat('#2a2a2e',.5,0,.3)
+        blob([cyl((0,.05,.72),.86,1.45,T,r2=.62,bev=0),ball((0,.05,1.42),(.74,.56,.42),T)],T,.035,8)
+        for s in(-1,1): blob([ball((s*.27,-.42,1.72),(.24,.11,.17),T,(20,s*26,s*24)),ball((s*.37,-.14,1.92),(.12,.33,.17),T,(0,s*-12,0))],T,.022,5)
+        for z in(1.35,1.0,.45):
+            for s in(-1,1): ball((s*.2,-.60-(1.4-z)*.13,z),.045,D)
+        torus((0,.05,.86),.79,.05,D,s=(1,.98,1.6)); box((0,-.75,.86),(.2,.06,.17),chrome(),.03)
+        h=mat('#5a5a60',.85,0,.05); cyl((0,-.04,hz+.30),.74,.05,h,(-7,0,0),bev=.02); blob([ball((0,.02,hz+.44),(.44,.45,.24),h),ball((-.13,-.02,hz+.63),(.2,.32,.13),h),ball((.13,-.02,hz+.63),(.2,.32,.13),h)],h,.025,6); torus((0,.0,hz+.35),.445,.05,mat('#b3121d',.5),(-7,0,0),(1,1.02,1.3)); sl=T
+        for s in(-1,1):
+            for t in(-1,0,1): ball((s*.33+t*.11,-.70,.05),(.075,.2,.06),mat(OR,.5),(0,0,-t*24))
+    if up: tube([(-.72,.0,1.42),(-1.02,-.1,1.72),(-1.05,-.2,2.2)],.17,sl,[1.1,1.1,.85]); 
+    else: tube([(-.70,.0,1.42),(-1.0,-.12,1.05),(-.86,-.52,.98)],.17,sl,[1.1,1.1,.85])
+    p=(-1.05,-.2,2.42) if up else (-.74,-.66,1.0); ball(p,(.14,.12,.19),F,(0,0,0) if up else (60,0,-30))
+    if up:
+        for k in(-1,0,1): ball((p[0]+k*.08,p[1],p[2]+.17),(.045,.05,.12),F,(0,k*16,0))
+    tube([(.70,.0,1.42),(1.04,-.16,1.2),(.88,-.62,1.55)],.17,sl,[1.1,1.1,.85]); ball((.82,-.73,1.70),(.15,.14,.17),F)
     if kind=='quiz':
-        cyl((.93,-.70,1.40),.055,.62,mat('#4b3f73',.35),(8,-14,0)); ball((.84,-.74,1.76),.19,mat('#8a7bd6',.3,0,.6,0,.4)); torus((.86,-.735,1.68),.165,.032,mat('#ffd44d',.25,0,.5),(8,-14,0)); ball((1.0,-.68,1.22),(.18,.16,.17),WHITE)
+        for q in(p,(.82,-.73,1.70)): pass
+        ch=chrome(); cyl((.80,-.80,1.72),.045,.5,mat('#17131a',.3,0,.5),(12,-10,0)); blob([cyl((.74,-.86,2.08),.115,.26,ch,(12,-10,0),bev=0),ball((.755,-.85,1.97),.115,ch),ball((.725,-.885,2.20),.115,ch)],ch,.014,3)
+        for i in range(5): torus((.775-.012*i,-.838-.011*i,1.95+i*.06),.123,.011,mat('#17131a',.3),(12,-10,0))
+        # lectern
+        N=mat('#1b1214',.18,0,.8); blob([box((0,-.95,.42),(1.9,.55,.95),N,.12)],N,.03,2); box((0,-.95,.92),(2.05,.72,.08),gold(),.03)
+        for r,c in((.36,'#e8622a'),(.27,'#f2b233'),(.18,'#f1e4c8'),(.09,'#1f7a78')): cyl((0,-1.22-(.40-r)*.12,.44),r,.05,mat(c,.35,0,.3),(90,0,0),bev=.01)
+        for i in range(11): ball((-.85+i*.17,-1.27,.86),.035,mat('#ffd9a0',.3,0,0,5))
     else:
-        cyl((1.02,-.68,1.2),.055,.5,mat('#7a4ff0',.35),(6,4,0)); torus((1.05,-.70,1.68),.27,.055,mat('#ffd44d',.25,0,.6,0,.3),(90,0,0)); ball((1.05,-.70,1.68),(.26,.03,.26),mat('#bfeaff',.05,0,1,0,0,.0,.45)); ball((1.02,-.68,1.16),(.18,.16,.17),WHITE)
-def shot(name,w=640,h=820,s=40,**k):
-    reset(); goose(**k); studio(); camera((.75,-9.6,2.5),(.06,0,1.80),lens=76); render(f'//../out/{name}.png' if False else __import__('os').path.abspath(f'out/{name}.png'),w,h,s)
+        cyl((.80,-.80,1.72),.04,.42,D,(10,-6,0)); torus((.76,-.86,2.12),.23,.035,chrome(),(82,0,0)); ball((.76,-.86,2.12),(.22,.015,.22),mat('#dfe9ee',.03,0,1,0,0,0,.25))
+def shot(name,w=640,h=840,s=36,**k):
+    reset(); host(**k); 
+    if k.get('kind')=='spy': world('#30343c',.4); area((-3.2,-5,4.6),(0,0,1.8),480,1.6,'#ffffff'); area((3.4,3.6,4),(0,0,1.9),800,1.6,'#ffffff'); area((-4,2.6,3),(0,0,1.9),350,1.6,'#e8efff')
+    else: night()
+    camera((-3.3,-10.5,2.55),(-.02,-.12,1.84),lens=82); render(os.path.abspath(f'out/{name}.png'),w,h,s)
+SH={'quiz0':{},'quiz1':dict(mouth=1),'quizb':dict(blink=True),'quizu':dict(up=True,mouth=1),'spy0':dict(kind='spy'),'spy1':dict(kind='spy',mouth=1),'spyb':dict(kind='spy',blink=True)}
 if __name__=='__main__':
-    a=sys.argv[1]
-    if a=='test': shot('g_test',420,540,24); shot('s_test',420,540,24,kind='spy',mouth=1)
+    if sys.argv[1]=='test': shot('g_test',420,551,16,mouth=1); shot('s_test',420,551,16,kind='spy')
     else:
-        for n,k in {'quiz0':{},'quiz1':dict(mouth=1),'quizb':dict(blink=True),'quizu':dict(up=True,mouth=1),'spy0':dict(kind='spy'),'spy1':dict(kind='spy',mouth=1),'spyb':dict(kind='spy',blink=True)}.items(): shot(n,**k)
+        for n,k in SH.items(): shot(n,**k)

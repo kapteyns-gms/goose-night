@@ -49,7 +49,7 @@
     ],
     vague: ['No wiecie. Jak zwykle.', 'To zależy od dnia.', 'Raczej tak. Chyba.', 'Moja ciocia wie lepiej.', 'Bardzo dobre pytanie. Następne!'],
     spyQuestions: ['Czym tam pachnie?', 'W co się tam ubrać?', 'Czy warto zabrać tam babcię?', 'Co jest tam najgłośniejsze?', 'Jak długo chcesz tam zostać?', 'Czego lepiej tam nie zabierać?', 'Jak się czujesz, kiedy trzeba już iść?', 'Co widać tam najpierw?', 'Kto tam pracuje?', 'Czy to dobre miejsce na pierwszą randkę?', 'Co może tam pójść bardzo źle?', 'Co ludzie robią tam rękami?', 'Lepiej iść tam w dzień czy w nocy?', 'Co można tam zjeść?', 'Czy psu by się tam podobało?', 'Po co się tam chodzi?'],
-    family: ['Szef', 'Babcia', 'Tata', 'Zosia'],
+    family: ['Szef', 'Ola', 'Kuba', 'Zosia'],
     robots: ['Bip', 'Trybik', 'Toster', 'Śrubka', 'Blaszak', 'Kabelek', 'Dynamo']
   },
   en: {
@@ -100,7 +100,7 @@
     ],
     vague: ['Oh, you know. The usual.', 'It depends on the day, really.', 'I would say yes. Mostly.', 'My aunt would know better.', 'That is a very good question. Next!'],
     spyQuestions: ['What can you smell there?', 'What would you wear there?', 'Would you take your grandma there?', 'What is the loudest thing there?', 'How long would you like to stay?', 'What would be strange to bring along?', 'How do you feel when it is time to leave?', 'What is the first thing you see?', 'Who works there?', 'Would you go there on a first date?', 'What could go badly wrong there?', 'What do people do there with their hands?', 'Is it better by day or by night?', 'What would you eat there?', 'Would a dog enjoy it?', 'Why were you there last time?'],
-    family: ['Boss', 'Grandma', 'Dad', 'Mia'],
+    family: ['Boss', 'Alex', 'Sam', 'Mia'],
     robots: ['Beep', 'Gizmo', 'Toaster', 'Bolt', 'Widget', 'Sprocket', 'Dynamo']
   }
   };
